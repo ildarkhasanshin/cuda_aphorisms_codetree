@@ -8,3 +8,9 @@ homepage=https://github.com/ildarkhasanshin/cuda_aphorisms_codetree
 [item1]
 section=events
 events=on_open,on_tab_change
+
+[item2]
+section=commands
+caption=Aphorisms in Code tree\Config
+method=config
+menu=o

@@ -2,14 +2,27 @@ import os
 from cudatext import *
 import random
 import locale
+import textwrap
 
 class Command:
+    fn_config = None
+    wrap_width = 25
 
     def __init__(self):
+        self.fn_config = os.path.join(app_path(APP_DIR_SETTINGS), 'cuda_aphorisms_treecode.ini')
+        self.wrap_width = self.get_wrap_width()
         self.h_tree = app_proc(PROC_GET_CODETREE, '')
         self.lexer_def = 'aphorism'
         if not lexer_proc(LEXER_ADD_VIRTUAL, (self.lexer_def, '', '', '', '')):
             print(f'error: cannot add virtual lexer "{self.lexer_def}"')
+
+    def get_wrap_width(self):
+        wrap_width = ini_read(self.fn_config, 'options', 'wrap_width', '-')
+        if (wrap_width == '-'):
+            ini_write(self.fn_config, 'options', 'wrap_width', str(self.wrap_width))
+            wrap_width = self.wrap_width
+
+        return wrap_width
 
     def update_tree(self):
         ed.set_prop(PROP_CODETREE, False)
@@ -40,24 +53,13 @@ class Command:
                 if not lines:
                     return None
                 line = random.choice(lines).rstrip('\n')
-                words = line.split()
-                i = 0
-                words_ = ''
                 res = []
-                for word in words:
-                    i = i + 1
-                    words_ = words_ + word + ' '
-                    if i == 3:
-                        res.append(words_)
-                        i = 0
-                        words_ = ''
-                len_ = len(words) - len(res) * 3
-                if (len_ > 0):
-                    words_ = ''
-                    for word_ in words[len(words) - len_:len(words)]:
-                        words_ = words_ + word_ + ' '
-                    res.append(words_)
+                for line_ in textwrap.wrap(line, width=int(self.wrap_width), break_long_words=False):
+                    res.append(line_)
 
                 return res
         else:
             print(f'error: file "{fn}" not found')
+
+    def config(self):
+        file_open(self.fn_config)
